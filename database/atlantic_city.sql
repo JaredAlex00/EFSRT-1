@@ -144,3 +144,43 @@ INSERT INTO preferencia (nombre) VALUES
   ('Poker'),
   ('Restaurante'),
   ('Shows y eventos');
+
+USE atlantic_city;
+
+-- 1. Administrador (Rol 1)
+INSERT INTO usuario (id_rol, nombre_usuario, contrasena_hash, nombre_completo) 
+VALUES (1, 'admin', '$2a$10$vI8aWBnW3fID.ZQ4/zo1G.q1lRps.9cGLcZEiGDMVr5yUP1KUOYTa', 'Administrador General');
+
+-- 2. Atención al Cliente (Rol 2)
+INSERT INTO usuario (id_rol, nombre_usuario, contrasena_hash, nombre_completo) 
+VALUES (2, 'atencion', '$2a$10$vI8aWBnW3fID.ZQ4/zo1G.q1lRps.9cGLcZEiGDMVr5yUP1KUOYTa', 'Agente de Atención');
+
+-- 3. Gerente de Marketing (Rol 3)
+INSERT INTO usuario (id_rol, nombre_usuario, contrasena_hash, nombre_completo) 
+VALUES (3, 'marketing', '$2a$10$vI8aWBnW3fID.ZQ4/zo1G.q1lRps.9cGLcZEiGDMVr5yUP1KUOYTa', 'Gerente de Marketing');
+
+-- 4. Cliente (Rol 4)
+INSERT INTO usuario (id_rol, nombre_usuario, contrasena_hash, nombre_completo) 
+VALUES (4, 'cliente1', '$2a$10$vI8aWBnW3fID.ZQ4/zo1G.q1lRps.9cGLcZEiGDMVr5yUP1KUOYTa', 'Cliente de Prueba');
+
+-- 5. Insertar el registro en la tabla 'cliente' vinculado al usuario 'cliente1' (id_usuario = 4)
+INSERT INTO cliente (id_usuario, documento_identidad, nombres, apellidos, telefono, correo)
+VALUES (4, '12345678', 'Cliente', 'Prueba', '999888777', 'cliente@prueba.com');
+
+USE atlantic_city;
+
+-- 1. Tabla para registrar auditoría (RNF01)
+CREATE TABLE log_acceso (
+  id_log INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_usuario INT UNSIGNED NOT NULL,
+  accion VARCHAR(100) NOT NULL,
+  fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_log_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
+);
+
+-- 2. Tabla para invalidar tokens en el Logout
+CREATE TABLE token_blacklist (
+  id_token INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  token TEXT NOT NULL,
+  fecha_expiracion DATETIME NOT NULL
+);
