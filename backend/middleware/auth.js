@@ -1,28 +1,23 @@
-
 const jwt = require('jsonwebtoken');
+const pool = require('../db');
 
-function verificarToken(req, res, next) {
-    const encabezado = req.headers.authorization;
+module.exports = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
 
-    if (!encabezado || !encabezado.startsWith('Bearer ')) {
-        return res.status(401).json({
-            mensaje: 'Acceso denegado. Debe iniciar sesión.'
-        });
-    }
-
-    const token = encabezado.split(' ')[1];
+    if (!token) return res.status(401).json({ mensaje: 'Token no proporcionado' });
 
     try {
-        const datos = jwt.verify(token, process.env.JWT_SECRET);
+        // Verificar si el token está en la lista negra (Logout real)
+        const [blacklist] = await pool.query('SELECT * FROM token_blacklist WHERE token = ?', [token]);
+        if (blacklist.length > 0) {
+            return res.status(401).json({ mensaje: 'Sesión cerrada. Inicia sesión de nuevo.' });
+        }
 
-        req.usuario = datos;
-
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        req.usuario = decoded;
         next();
     } catch (error) {
-        return res.status(401).json({
-            mensaje: 'Token inválido o expirado.'
-        });
+        return res.status(401).json({ mensaje: 'Token inválido o expirado' });
     }
-}
-
-module.exports = verificarToken;
+};
